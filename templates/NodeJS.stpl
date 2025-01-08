@@ -16,6 +16,8 @@ server {
     gzip_types image/svg+xml svg svgz text/plain application/x-javascript text/xml text/css;
     gzip_vary on;
 
+    include %home%/%user%/conf/web/%domain%/nginx.ssl.conf_*;
+
     include %home%/%user%/hestiacp_nodejs_config/web/%domain%/nodejs-app.conf;
 
     location /error/ {
