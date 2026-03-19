@@ -1,0 +1,65 @@
+#!/bin/bash
+
+#----------------------------------------------------------#
+#                    Variable&Function                     #
+#----------------------------------------------------------#
+
+# Argument definition
+user=$1
+node_version=$2
+
+# Includes
+source /etc/profile.d/hestia.sh
+source $HESTIA/func/main.sh
+source $HESTIA/conf/hestia.conf
+
+#----------------------------------------------------------#
+#                    Verifications                         #
+#----------------------------------------------------------#
+
+check_args '2' "$#" 'USER NODE_VERSION'
+is_format_valid 'user' 'node_version'
+is_object_valid 'user' 'USER' "$user"
+is_object_unsuspended 'user' 'USER' "$user"
+
+# Perform verification if read-only mode is enabled
+check_hestia_demo_mode
+
+#----------------------------------------------------------#
+#                       Action                             #
+#----------------------------------------------------------#
+
+# Get user's home directory
+user_dir=$($BIN/v-list-user $user plain | cut -f 2)
+
+# Ensure user directory is not empty
+if [ -z "$user_dir" ]; then
+    $BIN/v-log-action "$user" "Error" "System" "Unable to determine user's home directory."
+    exit 1
+fi
+
+# Install NVM if not already installed
+if [ ! -s "$user_dir/.nvm/nvm.sh" ]; then
+    su - $user -c "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash"
+    if [ $? -ne 0 ]; then
+        $BIN/v-log-action "$user" "Error" "System" "Failed to install NVM."
+        exit 1
+    fi
+fi
+
+# Install and use the specified Node.js version
+su - $user -c "source ~/.nvm/nvm.sh && nvm install $node_version && nvm use $node_version"
+if [ $? -ne 0 ]; then
+    $BIN/v-log-action "$user" "Error" "System" "Failed to install or use Node.js $node_version."
+    exit 1
+fi
+
+#----------------------------------------------------------#
+#                       Hestia                             #
+#----------------------------------------------------------#
+
+# Logging
+$BIN/v-log-action "$user" "Info" "System" "Node.js $node_version installed and set as active."
+log_event "$OK" "$ARGUMENTS"
+
+exit
