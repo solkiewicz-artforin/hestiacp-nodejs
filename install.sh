@@ -35,13 +35,11 @@ handle_error() {
 sudo cp -r quickinstall-app/NodeJs /usr/local/hestia/web/src/app/WebApp/Installers/ || handle_error "Failed to copy QuickInstall App"
 echo -e "${START} Copy QuickInstall App ✅"
 
-# Copy Templates
-sudo cp templates/* /usr/local/hestia/data/templates/web/nginx || handle_error "Failed to copy templates"
+sudo cp templates/* /usr/local/hestia/data/templates/web/nginx/php-fpm || handle_error "Failed to copy templates"
 echo -e "${START} Copy Templates ✅"
 
-# Change permissions
-sudo chmod 644 /usr/local/hestia/data/templates/web/nginx/NodeJS.tpl || handle_error "Failed to change permissions for NodeJS.tpl"
-sudo chmod 644 /usr/local/hestia/data/templates/web/nginx/NodeJS.stpl || handle_error "Failed to change permissions for NodeJS.stpl"
+sudo chmod 644 /usr/local/hestia/data/templates/web/nginx/php-fpm/NodeJS.tpl || handle_error "Failed to change permissions for NodeJS.tpl"
+sudo chmod 644 /usr/local/hestia/data/templates/web/nginx/php-fpm/NodeJS.stpl || handle_error "Failed to change permissions for NodeJS.stpl"
 
 sudo chmod -R 644 /usr/local/hestia/web/src/app/WebApp/Installers/NodeJs/ || handle_error "Failed to change permissions for NodeJs directory"
 sudo chmod 755 /usr/local/hestia/web/src/app/WebApp/Installers/NodeJs || handle_error "Failed to change permissions for NodeJs directory"
